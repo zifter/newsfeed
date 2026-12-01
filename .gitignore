@@ -1,0 +1,4 @@
+/dist/
+/.wrangler/
+__pycache__/
+.env
