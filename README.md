@@ -1,6 +1,8 @@
-# Zifter Newsfeed
+# zifter newsfeed
 
 Русскоязычная лента для инженеров. [Сайт](https://news.zifter.dev/) · [Архив](https://news.zifter.dev/archive/) · [RSS](https://news.zifter.dev/rss.xml).
+
+Бренд **zifter** всегда пишется строчными буквами, включая заголовки.
 
 ## Публикация из джоб
 
