@@ -6,6 +6,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from email.utils import format_datetime
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -74,7 +75,12 @@ def page(title, description, path, body):
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{SITE}{path}">
   <link rel="alternate" href="/rss.xml" type="application/rss+xml" title="{NAME}">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/pwa.js"></script>
 </head>
 <body>
   <header>
@@ -155,6 +161,33 @@ def write_rss(articles, target):
     ET.ElementTree(rss).write(target, encoding="utf-8", xml_declaration=True)
 
 
+def write_service_worker(articles, dist):
+    shell = {
+        "/": "index.html",
+        "/archive/": "archive/index.html",
+        "/offline/": "offline/index.html",
+        "/style.css": "style.css",
+        "/pwa.js": "pwa.js",
+        "/manifest.webmanifest": "manifest.webmanifest",
+        "/icons/icon-192.png": "icons/icon-192.png",
+        "/icons/icon-512.png": "icons/icon-512.png",
+        "/icons/maskable-512.png": "icons/maskable-512.png",
+    }
+    if articles:
+        latest = articles[0]["path"]
+        shell[latest] = f"{latest.strip('/')}/index.html"
+    worker = dist / "sw.js"
+    template = worker.read_text(encoding="utf-8")
+    bundle = sha256(template.encode("utf-8"))
+    for source in shell.values():
+        bundle.update(sha256((dist / source).read_bytes()).digest())
+    worker.write_text(
+        template.replace("__SHELL_VERSION__", json.dumps(bundle.hexdigest()[:16]))
+        .replace("__SHELL_URLS__", json.dumps(list(shell))),
+        encoding="utf-8",
+    )
+
+
 def build():
     articles = load_articles()
     dist = ROOT / "dist"
@@ -173,7 +206,15 @@ def build():
             page(f'{article["title"]} — {NAME}', article["summary"], article["path"], article_body(article)),
             encoding="utf-8",
         )
+    offline = page(
+        f"Офлайн — {NAME}", DESCRIPTION, "/offline/",
+        '<h1>Выпуск пока недоступен офлайн</h1>'
+        '<p>Откройте его с интернетом. Пока можно вернуться на <a href="/">главную</a>.</p>',
+    )
+    (dist / "offline").mkdir()
+    (dist / "offline" / "index.html").write_text(offline, encoding="utf-8")
     write_rss(articles, dist / "rss.xml")
+    write_service_worker(articles, dist)
     print(f"Собрано выпусков: {len(articles)}")
 
 

@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "zifter newsfeed",
+  "short_name": "zifter newsfeed",
+  "description": "Новости технологий и ИИ для инженеров.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f9f8f3",
+  "theme_color": "#f9f8f3",
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
