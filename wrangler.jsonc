@@ -1,13 +1,18 @@
 {
   "name": "zifter-newsfeed",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
+    { "pattern": "feed.zifter.dev", "custom_domain": true },
+    // Старый адрес: worker.js отвечает 301 на feed.zifter.dev.
     { "pattern": "news.zifter.dev", "custom_domain": true }
   ],
   "assets": {
     "directory": "./dist",
-    "html_handling": "auto-trailing-slash"
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
   }
 }

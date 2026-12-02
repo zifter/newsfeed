@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
-SITE = "https://news.zifter.dev"
+SITE = "https://feed.zifter.dev"
 NAME = "zifter newsfeed"
 DESCRIPTION = "Новости технологий и ИИ для инженеров."
 NICOSIA = ZoneInfo("Asia/Nicosia")
