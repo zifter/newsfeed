@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.search) return;
 
-  if (request.mode === "navigate" && /^(\/|\/archive\/|\/articles\/[a-z0-9-]+\/)$/.test(url.pathname)) {
+  if (request.mode === "navigate" && /^\/([a-z]+\/([a-z0-9-]+\/)?)?$/.test(url.pathname)) {
     event.respondWith(servePage(request, url.pathname));
   } else if (shellUrls.includes(url.pathname) && request.mode !== "navigate") {
     event.respondWith(serveAsset(request));

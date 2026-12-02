@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parent
 SITE = "https://feed.zifter.dev"
 NAME = "zifter newsfeed"
 DESCRIPTION = "Новости технологий и ИИ для инженеров."
+# Разделы ленты. Ключ — папка с JSON в репозитории и путь на сайте (/news/, /ideas/).
+# Новый раздел = строка здесь + папка с выпусками.
+SECTIONS = (
+    {"key": "news", "title": "Новости", "description": DESCRIPTION},
+    {"key": "ideas", "title": "Идеи", "description": "Идеи продуктов и бизнеса по сигналам из поиска, сообществ и сторов."},
+)
 NICOSIA = ZoneInfo("Asia/Nicosia")
 MONTHS = (
     "января", "февраля", "марта", "апреля", "мая", "июня",
@@ -30,9 +36,9 @@ def required_text(record, key):
     return value
 
 
-def load_articles():
+def load_articles(folder):
     articles = []
-    for path in sorted((ROOT / "articles").glob("*.json")):
+    for path in sorted((ROOT / folder).glob("*.json")) if (ROOT / folder).is_dir() else []:
         try:
             if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", path.stem):
                 raise ValueError("имя файла должно состоять из a-z, 0-9 и дефисов")
@@ -50,6 +56,9 @@ def load_articles():
                 required_text(entry, "body")
                 if "impact" in entry:
                     required_text(entry, "impact")
+                for detail in entry.get("details", []):
+                    required_text(detail, "label")
+                    required_text(detail, "text")
                 sources = entry["sources"]
                 if not isinstance(sources, list) or not sources:
                     raise ValueError("sources: ожидается хотя бы один публичный источник")
@@ -58,14 +67,17 @@ def load_articles():
                     url = urlsplit(required_text(source, "url"))
                     if url.scheme != "https" or not url.hostname or url.username or url.password:
                         raise ValueError("sources: ожидается публичный HTTPS-адрес")
-            article.update(published=published, path=f"/articles/{path.stem}/")
+            article.update(published=published, path=f"/{folder}/{path.stem}/")
             articles.append(article)
         except (KeyError, TypeError, ValueError) as error:
             raise SystemExit(f"{path.name}: {error}") from error
     return sorted(articles, key=lambda article: article["published"], reverse=True)
 
 
-def page(title, description, path, body):
+NAV = "".join(f'<a href="/{section["key"]}/">{section["title"]}</a>' for section in SECTIONS)
+
+
+def page(title, description, path, body, rss="/rss.xml"):
     return f"""<!doctype html>
 <html lang="ru">
 <head>
@@ -74,7 +86,7 @@ def page(title, description, path, body):
   <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{SITE}{path}">
-  <link rel="alternate" href="/rss.xml" type="application/rss+xml" title="{NAME}">
+  <link rel="alternate" href="{rss}" type="application/rss+xml" title="{NAME}">
   <meta name="theme-color" content="#f9f8f3">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -85,7 +97,7 @@ def page(title, description, path, body):
 <body>
   <header>
     <a class="brand" href="/">{NAME}</a>
-    <nav aria-label="Навигация"><a href="/archive/">Архив</a><a href="/rss.xml">RSS</a></nav>
+    <nav aria-label="Навигация">{NAV}<a href="{rss}">RSS</a></nav>
   </header>
   <main>{body}</main>
   <footer><a href="https://github.com/zifter/newsfeed">Репозиторий на GitHub</a></footer>
@@ -114,9 +126,13 @@ def article_body(article):
             f'<p><strong>Для команды.</strong> {escape(entry["impact"])}</p>'
             if "impact" in entry else ""
         )
+        details = "".join(
+            f'<p><strong>{escape(detail["label"])}.</strong> {escape(detail["text"])}</p>'
+            for detail in entry.get("details", [])
+        )
         entries.append(
             f'<li><h2>{escape(entry["title"])}</h2><p>{escape(entry["body"])}</p>'
-            f'{impact}<p class="sources">{sources}</p></li>'
+            f'{details}{impact}<p class="sources">{sources}</p></li>'
         )
     return (
         f'<article>{metadata(article)}<h1>{escape(article["title"])}</h1>'
@@ -138,11 +154,11 @@ def listing(articles):
     return f'<ul class="feed">{"".join(cards)}</ul>'
 
 
-def write_rss(articles, target):
+def write_rss(articles, target, title=NAME, link=SITE, description=DESCRIPTION):
     rss = ET.Element("rss", version="2.0")
     channel = ET.SubElement(rss, "channel")
     for key, value in {
-        "title": NAME, "link": SITE, "description": DESCRIPTION, "language": "ru",
+        "title": title, "link": link, "description": description, "language": "ru",
     }.items():
         ET.SubElement(channel, key).text = value
     for article in articles[:30]:
@@ -164,7 +180,7 @@ def write_rss(articles, target):
 def write_service_worker(articles, dist):
     shell = {
         "/": "index.html",
-        "/archive/": "archive/index.html",
+        **{f'/{section["key"]}/': f'{section["key"]}/index.html' for section in SECTIONS},
         "/offline/": "offline/index.html",
         "/style.css": "style.css",
         "/pwa.js": "pwa.js",
@@ -188,34 +204,45 @@ def write_service_worker(articles, dist):
     )
 
 
+def write_page(dist, path, html):
+    target = dist / path.strip("/") / "index.html" if path != "/" else dist / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(html, encoding="utf-8")
+
+
 def build():
-    articles = load_articles()
     dist = ROOT / "dist"
     if dist.exists():
         shutil.rmtree(dist)
     shutil.copytree(ROOT / "static", dist)
-    home = f'<h1>Лента новостей</h1><p class="lede">{DESCRIPTION}</p>{listing(articles[:20])}'
-    (dist / "index.html").write_text(page(NAME, DESCRIPTION, "/", home), encoding="utf-8")
-    (dist / "archive").mkdir()
-    archive = page(f"Архив — {NAME}", DESCRIPTION, "/archive/", f"<h1>Архив</h1>{listing(articles)}")
-    (dist / "archive" / "index.html").write_text(archive, encoding="utf-8")
-    for article in articles:
-        target = dist / article["path"].strip("/") / "index.html"
-        target.parent.mkdir(parents=True)
-        target.write_text(
-            page(f'{article["title"]} — {NAME}', article["summary"], article["path"], article_body(article)),
-            encoding="utf-8",
-        )
-    offline = page(
+
+    everything = []
+    for section in SECTIONS:
+        key, title, description = section["key"], section["title"], section["description"]
+        items = load_articles(key)
+        everything += items
+        rss = f"/{key}/rss.xml"
+        write_page(dist, f"/{key}/", page(
+            f"{title} — {NAME}", description, f"/{key}/",
+            f'<h1>{escape(title)}</h1><p class="lede">{escape(description)}</p>{listing(items)}', rss,
+        ))
+        for item in items:
+            write_page(dist, item["path"], page(
+                f'{item["title"]} — {NAME}', item["summary"], item["path"], article_body(item), rss,
+            ))
+        write_rss(items, dist / key / "rss.xml", f"{title} — {NAME}", f"{SITE}/{key}/", description)
+        print(f"{title}: {len(items)}")
+
+    everything.sort(key=lambda article: article["published"], reverse=True)
+    home = f'<h1>Лента</h1><p class="lede">{DESCRIPTION}</p>{listing(everything[:20])}'
+    write_page(dist, "/", page(NAME, DESCRIPTION, "/", home))
+    write_page(dist, "/offline/", page(
         f"Офлайн — {NAME}", DESCRIPTION, "/offline/",
         '<h1>Выпуск пока недоступен офлайн</h1>'
         '<p>Откройте его с интернетом. Пока можно вернуться на <a href="/">главную</a>.</p>',
-    )
-    (dist / "offline").mkdir()
-    (dist / "offline" / "index.html").write_text(offline, encoding="utf-8")
-    write_rss(articles, dist / "rss.xml")
-    write_service_worker(articles, dist)
-    print(f"Собрано выпусков: {len(articles)}")
+    ))
+    write_rss(everything, dist / "rss.xml")
+    write_service_worker(everything, dist)
 
 
 if __name__ == "__main__":
