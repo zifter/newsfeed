@@ -34,6 +34,7 @@
 |---|---|---|---|
 | Новости | каждый день 06:30 | [`jobs/morning.prompt.md`](jobs/morning.prompt.md) | `news/ГГГГ-ММ-ДД-morning.json` |
 | Идеи | пн и чт 07:30 | [`jobs/ideas.prompt.md`](jobs/ideas.prompt.md) | `ideas/ГГГГ-ММ-ДД.json` |
+| Ревью | вс 10:00 | [`jobs/review.prompt.md`](jobs/review.prompt.md) | правки промптов, [`jobs/CHANGELOG.md`](jobs/CHANGELOG.md) |
 
 ## Локальная сборка
 
