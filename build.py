@@ -20,7 +20,7 @@ DESCRIPTION = "Новости технологий и ИИ для инженер
 # Новый раздел = строка здесь + папка с выпусками.
 SECTIONS = (
     {"key": "news", "title": "Новости", "description": DESCRIPTION},
-    {"key": "ideas", "title": "Идеи", "description": "Идеи продуктов и бизнеса по сигналам из поиска, сообществ и сторов."},
+    {"key": "ideas", "title": "Идеи", "description": "Идеи бизнеса из разных ниш: по трендам поиска, жалобам клиентов и новым запускам."},
 )
 NICOSIA = ZoneInfo("Asia/Nicosia")
 MONTHS = (
