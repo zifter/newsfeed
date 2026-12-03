@@ -6,12 +6,33 @@
   --line: #dad8cc;
   --accent: #244fb6;
   font: 1rem/1.65 system-ui, sans-serif;
+  /* Серой вспышки при тапе нет, отклик даёт :active ниже. */
+  -webkit-tap-highlight-color: transparent;
+  /* Без раздувания шрифта при повороте телефона. */
+  -webkit-text-size-adjust: 100%;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); }
-a { color: var(--accent); text-underline-offset: .2em; }
-a:hover { text-decoration-thickness: .14em; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  /* viewport-fit=cover: фон до краёв экрана, текст не уходит под вырез в альбомной ориентации. */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+a {
+  color: var(--accent);
+  text-underline-offset: .2em;
+  /* Клик без задержки на двойной тап. */
+  touch-action: manipulation;
+  transition: opacity 100ms ease-out;
+}
+/* Отклик в момент касания, а не после отпускания пальца. */
+a:active { opacity: .6; }
+/* Hover только у мыши: на телефоне он залипает после тапа. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover { text-decoration-thickness: .14em; }
+}
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 header, main, footer { width: min(100% - 2.5rem, 50rem); margin-inline: auto; }
@@ -20,14 +41,17 @@ header {
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  padding-block: 1.7rem 1rem;
+  padding-block: calc(1.7rem + env(safe-area-inset-top, 0px)) 1rem;
   border-bottom: 1px solid var(--line);
 }
 
 .brand { color: var(--ink); font-weight: 750; text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; }
+/* Зона касания больше видимой ссылки, раскладка не меняется. */
+nav a { padding-block: .6rem; margin-block: -.6rem; }
 nav a, footer, .meta { font-size: .9rem; }
-main { padding-block: clamp(2.4rem, 6vw, 4.5rem); min-height: 65vh; }
+/* svh: высота не скачет, когда прячется адресная строка. */
+main { padding-block: clamp(2.4rem, 6vw, 4.5rem); min-height: 65vh; min-height: 65svh; }
 h1, h2 { font-family: Georgia, serif; line-height: 1.12; }
 h1 { margin: .55rem 0 1.05rem; font-size: clamp(2rem, 6vw, 4rem); letter-spacing: -.035em; }
 h2 { margin: 0 0 .65rem; font-size: clamp(1.35rem, 4vw, 2rem); }
@@ -38,8 +62,9 @@ h2 { margin: 0 0 .65rem; font-size: clamp(1.35rem, 4vw, 2rem); }
 .feed > li, .entries > li { border-top: 1px solid var(--line); padding-block: 1.45rem; }
 .feed h2 { margin-top: .35rem; }
 .feed p:last-child, .entries p:last-child { margin-bottom: 0; }
-.sources { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .35rem; }
-footer { border-top: 1px solid var(--line); color: var(--muted); padding-block: 1.35rem 2rem; }
+.sources { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1rem; row-gap: .35rem; font-size: .95rem; }
+.sources span { color: var(--muted); }
+footer { border-top: 1px solid var(--line); color: var(--muted); padding-block: 1.35rem calc(2rem + env(safe-area-inset-bottom, 0px)); }
 
 @media (max-width: 26rem) {
   header { align-items: flex-start; flex-direction: column; }

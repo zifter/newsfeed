@@ -82,7 +82,7 @@ def page(title, description, path, body, rss="/rss.xml"):
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{SITE}{path}">
@@ -132,7 +132,7 @@ def article_body(article):
         )
         entries.append(
             f'<li><h2>{escape(entry["title"])}</h2><p>{escape(entry["body"])}</p>'
-            f'{details}{impact}<p class="sources">{sources}</p></li>'
+            f'{details}{impact}<p class="sources"><span>Источники:</span>{sources}</p></li>'
         )
     return (
         f'<article>{metadata(article)}<h1>{escape(article["title"])}</h1>'
