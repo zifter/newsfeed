@@ -2,7 +2,9 @@
 
 import json
 import re
+import os
 import shutil
+import subprocess
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from email.utils import format_datetime
@@ -74,6 +76,44 @@ def load_articles(folder):
     return sorted(articles, key=lambda article: article["published"], reverse=True)
 
 
+def build_info():
+    """Коммит и время сборки для подвала и /version.json.
+
+    Cloudflare Workers Builds передаёт коммит в WORKERS_CI_COMMIT_SHA, локально берём из git.
+    """
+    commit = os.environ.get("WORKERS_CI_COMMIT_SHA", "").strip()
+    if not commit:
+        try:
+            commit = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
+            ).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            commit = ""
+    built = datetime.now(NICOSIA).replace(microsecond=0)
+    return {"commit": commit, "built_at": built}
+
+
+BUILD = build_info()
+
+
+def footer():
+    built = BUILD["built_at"]
+    stamp = (
+        f'<time datetime="{built.isoformat()}">'
+        f'{built.day} {MONTHS[built.month - 1]} {built.year}, {built:%H:%M}</time>'
+    )
+    commit = BUILD["commit"]
+    link = (
+        f' · коммит <a href="https://github.com/zifter/newsfeed/commit/{escape(commit)}">'
+        f'<code>{escape(commit[:7])}</code></a>'
+        if re.fullmatch(r"[0-9a-f]{7,40}", commit) else ""
+    )
+    return (
+        '<a href="https://github.com/zifter/newsfeed">Репозиторий на GitHub</a>'
+        f'<span class="build">Обновлено {stamp}{link}</span>'
+    )
+
+
 NAV = "".join(f'<a href="/{section["key"]}/">{section["title"]}</a>' for section in SECTIONS)
 
 
@@ -100,7 +140,7 @@ def page(title, description, path, body, rss="/rss.xml"):
     <nav aria-label="Навигация">{NAV}<a href="{rss}">RSS</a></nav>
   </header>
   <main>{body}</main>
-  <footer><a href="https://github.com/zifter/newsfeed">Репозиторий на GitHub</a></footer>
+  <footer>{footer()}</footer>
 </body>
 </html>
 """
@@ -242,6 +282,9 @@ def build():
         '<p>Откройте его с интернетом. Пока можно вернуться на <a href="/">главную</a>.</p>',
     ))
     write_rss(everything, dist / "rss.xml")
+    (dist / "version.json").write_text(json.dumps({
+        "commit": BUILD["commit"], "built_at": BUILD["built_at"].isoformat(),
+    }, ensure_ascii=False) + "\n", encoding="utf-8")
     write_service_worker(everything, dist)
 
 

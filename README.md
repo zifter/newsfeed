@@ -45,4 +45,4 @@ python3 build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Cloudflare Worker `zifter-newsfeed` обслуживает статические файлы. Cloudflare Builds публикует изменения после пуша в `main`. Сборочная команда — `python3 build.py`, команда деплоя — `npx --yes wrangler@4.170.0 deploy`. Для ручного деплоя выполните обе команды в корне репозитория через Wrangler с доступом к домену.
+Cloudflare Worker `zifter-newsfeed` обслуживает статические файлы. В подвале каждой страницы — время сборки по Никосии и коммит со ссылкой на GitHub; то же в `/version.json` (коммит берётся из `WORKERS_CI_COMMIT_SHA`, локально — из `git rev-parse HEAD`). Cloudflare Builds публикует изменения после пуша в `main`. Сборочная команда — `python3 build.py`, команда деплоя — `npx --yes wrangler@4.170.0 deploy`. Для ручного деплоя выполните обе команды в корне репозитория через Wrangler с доступом к домену.
