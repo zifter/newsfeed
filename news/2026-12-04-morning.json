@@ -2,15 +2,21 @@
   "published_at": "2026-12-04T06:40:00+02:00",
   "section": "Утренний дайджест",
   "title": "Дайджест за 4 декабря",
-  "summary": "Критическая уязвимость TeamCity с подменой билд-агентов, смена инструкций в Gemini API без сброса кэша, алерты здоровья в OpenAI API, Codex 0.174 и Terraform-провайдер для Claude, упрощённая публикация на Xbox.",
+  "summary": "Критическая уязвимость TeamCity с подменой билд-агентов, смена инструкций в Gemini API без сброса кэша, алерты здоровья в OpenAI API, Codex 0.174 и Terraform-провайдер для Claude, Anthropic в Nasdaq-100, упрощённая публикация на Xbox.",
   "entries": [
     {
       "title": "TeamCity On-Premises: CVE-2026-136858 позволяет без входа выдать себя за билд-агента",
       "body": "3 декабря JetBrains раскрыла критическую уязвимость во всех версиях TeamCity On-Premises. Атакующему без учётной записи достаточно доступа к серверу по HTTP(S), чтобы выдать себя за уже авторизованного агента: перехватывать сборки вместе с их секретами и подменять результаты и артефакты. Исправлено в 2026.1.7, 2026.2.3 и 2026.3, для версий от 2021.2 выпущен отдельный патч-плагин. Об эксплуатации JetBrains на момент публикации не знает, TeamCity Cloud уже закрыт. Предыдущая критическая уязвимость TeamCity, CVE-2026-63077, попала в каталог CISA KEV примерно через неделю после раскрытия.",
       "impact": "Обновите сервер или поставьте патч-плагин сегодня; если сразу не выходит, пропускайте /app/agents через обратный прокси только с IP своих агентов и поищите в teamcity-server.log записи об известном агенте с другим токеном авторизации.",
       "sources": [
-        {"label": "Бюллетень JetBrains", "url": "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/"},
-        {"label": "Help Net Security", "url": "https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/"}
+        {
+          "label": "Бюллетень JetBrains",
+          "url": "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/"
+        },
+        {
+          "label": "Help Net Security",
+          "url": "https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/"
+        }
       ]
     },
     {
@@ -18,9 +24,18 @@
       "body": "3 декабря в Interactions API (v1beta) в превью появились шаги system_input: новая инструкция ставится перед сообщением пользователя, а added_tools и removed_tools добавляют и убирают функции, не инвалидируя кэш промпта. Работает для gemini-4-carbon, gemini-4-neon и gemini-4-hydrogen; generateContent, MCP-серверы и встроенные инструменты вроде Google Search не поддерживаются. Инструкции накапливаются и не удаляются, при конфликте побеждает последняя, а исходный список tools нужно передавать каждый ход, иначе ответ 400. Днём раньше вышла gemini-4-live: по данным Google, без рассуждений первый звук приходит более чем в 3 раза быстрее, чем у Gemini 3.8 Live, цена та же.",
       "impact": "Если агент переключает режимы или набор инструментов на ходу и из-за этого теряет кэш, перенос этой логики в system_input может заметно снизить счёт за входные токены — проверьте долю кэшированных токенов до и после.",
       "sources": [
-        {"label": "Документация: инструкции посреди диалога", "url": "https://aistudio.google.com/docs/mid-conversation-instructions"},
-        {"label": "Changelog Gemini API", "url": "https://aistudio.google.com/docs/changelog"},
-        {"label": "Gemini 4 Live", "url": "https://aistudio.google.com/docs/models/gemini-4-live"}
+        {
+          "label": "Документация: инструкции посреди диалога",
+          "url": "https://aistudio.google.com/docs/mid-conversation-instructions"
+        },
+        {
+          "label": "Changelog Gemini API",
+          "url": "https://aistudio.google.com/docs/changelog"
+        },
+        {
+          "label": "Gemini 4 Live",
+          "url": "https://aistudio.google.com/docs/models/gemini-4-live"
+        }
       ]
     },
     {
@@ -28,8 +43,14 @@
       "body": "3 декабря OpenAI добавила в платформу алерты здоровья. Правило можно настроить на долю ответов с выбранным HTTP-кодом (окна 5, 15 или 30 минут), на падение доли кэшированных входных токенов, на приближение к лимитам RPM/TPM и на переход запросов из Fast-тарифа в стандартный. Правила проверяются раз в минуту, срабатывают после двух нарушений подряд, уведомления идут на почту владельцам и ещё до 20 адресов или в вебхук. По умолчанию доступно 3 правила без вебхуков; после покупок кредитов на сумму от $100 — 10 правил, от $500 — 100 правил и вебхуки. Правилами можно управлять через Admin API.",
       "impact": "Поставьте хотя бы алерт на долю 429 и 5xx и на приближение к лимиту TPM: о деградации вы узнаете раньше пользователей, а не из логов задним числом.",
       "sources": [
-        {"label": "Руководство по health alerts", "url": "https://developers.openai.com/api/docs/guides/health-alerts"},
-        {"label": "Changelog OpenAI API", "url": "https://developers.openai.com/api/docs/changelog"}
+        {
+          "label": "Руководство по health alerts",
+          "url": "https://developers.openai.com/api/docs/guides/health-alerts"
+        },
+        {
+          "label": "Changelog OpenAI API",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
       ]
     },
     {
@@ -37,7 +58,10 @@
       "body": "Релиз вышел 4 декабря. Команда codex --cloud открывает облачный чат, codex resume --cloud возвращает к нему, флаг --env выбирает окружение; /diff можно держать рядом с чатом, а /status стал отчётом с вкладками. В песочницах Linux и Windows ограничения файловой системы теперь действуют и при доступе к той же папке через симлинк или junction, удалённые плагины проверяются по дайджесту и подписи до распаковки. codex exec соблюдает настроенные правила подтверждений и отклоняет запросы, требующие интерактивного ответа.",
       "impact": "Если Codex запускается в CI через codex exec, проверьте пайплайны после обновления: шаги, которые раньше молча проходили, теперь могут отклоняться правилами подтверждения.",
       "sources": [
-        {"label": "Релиз rust-v0.174.0", "url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0"}
+        {
+          "label": "Релиз rust-v0.174.0",
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0"
+        }
       ]
     },
     {
@@ -45,9 +69,33 @@
       "body": "3 декабря Anthropic выпустила в бете официальный Terraform-провайдер anthropics/anthropic. Он управляет ресурсами организации — рабочими пространствами, сервисными аккаунтами, издателями и правилами Workload Identity Federation — и ресурсами Claude Managed Agents: агентами, окружениями, хранилищами секретов и навыками; набор ресурсов зависит от облака. Нужны Terraform 1.11+ и CLI ant для входа, защита от удаления включена по умолчанию. В тот же день вышел Claude Code 2.1.336: хуки и статусная строка из настроек организации в Enterprise Admin Console, переменная BASH_DEFAULT_BACKGROUND_TIMEOUT_MS для фоновых команд, тайм-аут WebFetch 30 секунд без данных.",
       "impact": "Агентов, окружения и сервисные аккаунты теперь можно держать в том же IaC-репозитории, что и остальную инфраструктуру, с ревью изменений; в бете фиксируйте lock-файл провайдера, схемы ресурсов ещё могут меняться.",
       "sources": [
-        {"label": "Документация Terraform-провайдера", "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform"},
-        {"label": "Release notes Claude Platform", "url": "https://platform.claude.com/docs/en/release-notes/overview"},
-        {"label": "Changelog Claude Code", "url": "https://code.claude.com/docs/en/changelog"}
+        {
+          "label": "Документация Terraform-провайдера",
+          "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform"
+        },
+        {
+          "label": "Release notes Claude Platform",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "label": "Changelog Claude Code",
+          "url": "https://code.claude.com/docs/en/changelog"
+        }
+      ]
+    },
+    {
+      "title": "Anthropic войдёт в индекс Nasdaq-100 с 21 декабря",
+      "body": "Вечером 3 декабря Nasdaq объявила, что Anthropic (тикер ANT) войдёт в Nasdaq-100 в рамках ежегодной декабрьской ребалансировки, до открытия торгов в понедельник, 21 декабря. Компания проходит по правилу Fast Entry для новых листингов, которое позволяет войти в индекс уже через 15 торговых дней; до неё этим правилом воспользовалась SpaceX после IPO в июне. IPO Anthropic прошло 19 ноября по цене открытия $111,50, 3 декабря акции закрылись на $121,04 (+8%). За индексом следят фонды с активами более $800 млрд, J.P. Morgan оценивает вынужденные покупки индексных фондов примерно в $12,7 млрд.",
+      "impact": "Прямо на API это не влияет, но публичная компания ежеквартально раскрывает выручку, расходы и риски — для техлида, который строит продукт на Claude, это дополнительный источник данных об устойчивости поставщика.",
+      "sources": [
+        {
+          "label": "CNBC",
+          "url": "https://cnbc.com/2026/12/03/anthropic-will-join-the-nasdaq-100-on-dec-21.html"
+        },
+        {
+          "label": "Stock Analysis: оценка J.P. Morgan",
+          "url": "https://stockanalysis.com/news/anthropic-nasdaq-100-confirmed-december-21/"
+        }
       ]
     },
     {
@@ -55,8 +103,14 @@
       "body": "2 декабря технический директор Xbox описал изменения для разработчиков. Шаг одобрения концепта отменён — по оценке Xbox, это экономит до 14 рабочих дней, проверки личности, юридические, безопасности и сертификация релиза остаются. Участники ID@Xbox могут активировать обычную консоль как девкит, а Playtest позволяет раздать закрытый билд до 10 000 игроков на ПК и консолях без сертификации и страницы в магазине; одноразовые коды для обзорщиков работают с 4 декабря. В GDK появился экспериментальный компилятор шейдеров xdxc.exe на базе Mesa ACO — заявлено в 4–5 раз быстрее компиляции и до 16% прироста в рантайме, — а также Xbox CLI в публичном превью для рутинных операций в Partner Center.",
       "impact": "Если Xbox откладывали из-за долгого входа, путь до первого билда на консоли стал короче; xdxc.exe стоит прогнать на своём наборе шейдеров и сравнить время сборки и кадра.",
       "sources": [
-        {"label": "Xbox Wire", "url": "https://news.xbox.com/en-us/2026/12/02/making-easier-build-and-ship-games-xbox/"},
-        {"label": "Game Developer", "url": "https://www.gamedeveloper.com/console/xbox-outlines-new-developer-initiatives-including-an-overhauled-review-process"}
+        {
+          "label": "Xbox Wire",
+          "url": "https://news.xbox.com/en-us/2026/12/02/making-easier-build-and-ship-games-xbox/"
+        },
+        {
+          "label": "Game Developer",
+          "url": "https://www.gamedeveloper.com/console/xbox-outlines-new-developer-initiatives-including-an-overhauled-review-process"
+        }
       ]
     },
     {
@@ -64,9 +118,18 @@
       "body": "Open-source движок инференса под Apache-2.0: держит в VRAM только активных экспертов MoE-модели, а остальных подгружает из RAM и SSD, поэтому большие GGUF-модели запускаются на обычных Mac и ПК. Работает на Apple Silicon, NVIDIA, AMD, Intel и CPU, есть десктоп, headless CLI, Docker и OpenAI-совместимый API. По замерам авторов при контексте 64K Qwen 3.8 Flash Next (180B, 6B активных, Q2) декодирует 54 токена/с на RTX 3090 и 56 на Mac mini M5 Pro, DeepSeek V4.1 Flash (552B, 249 ГБ на диске) — 15 токенов/с на тех же машинах. Сравнения с llama.cpp или vLLM на странице нет. В 0.3.15 от 3 декабря — переработка ядер для потоковых MoE и исправления зависаний CUDA на Windows.",
       "impact": "Позволяет погонять крупную MoE-модель на рабочей станции разработчика перед арендой GPU; сравните скорость с llama.cpp на своих промптах и прочитайте install.sh перед установкой.",
       "sources": [
-        {"label": "Репозиторий", "url": "https://github.com/magnitudedev/magnitude"},
-        {"label": "Релизы", "url": "https://github.com/magnitudedev/magnitude/releases"},
-        {"label": "Бенчмарки авторов", "url": "https://magnitude.dev/benchmarks"}
+        {
+          "label": "Репозиторий",
+          "url": "https://github.com/magnitudedev/magnitude"
+        },
+        {
+          "label": "Релизы",
+          "url": "https://github.com/magnitudedev/magnitude/releases"
+        },
+        {
+          "label": "Бенчмарки авторов",
+          "url": "https://magnitude.dev/benchmarks"
+        }
       ]
     }
   ]
